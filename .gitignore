@@ -1,0 +1,12 @@
+.DS_Store
+
+# products
+*.d
+*.o
+tree-parser
+
+examples
+!examples/README.md
+
+simpletree
+TreeLib

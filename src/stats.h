@@ -13,9 +13,9 @@ void compute_stats(NodePtr root);
 // Must be called after compute_stats() so weight and depth are populated.
 void compute_scores(NodePtr root);
 
-// Writes one TSV row per node:
-//   index  parent  depth  weight  nleft  nright  score
-// Parent of the root is written as its own index.
+// Writes one TSV row per node (the "nodes" table):
+//   id  parent  depth  weight  nleft  nright  score
+// Parent of the root is written as its own id.
 void write_stats_tsv(std::ostream &os, NodePtr root);
 
 #endif

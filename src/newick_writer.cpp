@@ -44,13 +44,23 @@ void emit_label(std::ostream &os, NodePtr n)
 
 } // namespace
 
+namespace {
+
+void emit_node(std::ostream &os, NodePtr n)
+{
+    emit_label(os, n);
+    if (n->has_length) os << ':' << n->length;
+}
+
+} // namespace
+
 void write_newick(std::ostream &os, NodePtr root)
 {
     if (!root) return;
 
     NodePtr cur = root;
     while (cur->child) { os << '('; cur = cur->child; }
-    emit_label(os, cur);
+    emit_node(os, cur);
 
     while (cur != root)
     {
@@ -59,13 +69,13 @@ void write_newick(std::ostream &os, NodePtr root)
             os << ',';
             cur = cur->sib;
             while (cur->child) { os << '('; cur = cur->child; }
-            emit_label(os, cur);
+            emit_node(os, cur);
         }
         else
         {
             cur = cur->anc;
             os << ')';
-            emit_label(os, cur);
+            emit_node(os, cur);
         }
     }
     os << ";\n";

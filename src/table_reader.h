@@ -10,10 +10,8 @@
 // Trailing columns on the line are ignored.
 // Root is either a row where node == ancestor, or the single node that
 // never appears in the first column.
-// Returns the root, or nullptr on error. Caller owns the returned tree.
+// Returns the root, or nullptr on error. Caller owns the returned tree
+// (use free_tree() from tree_builder.h).
 NodePtr read_table(const std::string &filename);
-
-// Recursively deletes a tree built by read_table.
-void free_tree(NodePtr root);
 
 #endif

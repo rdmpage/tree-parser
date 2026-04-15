@@ -1,8 +1,11 @@
+#include "newick_reader.h"
 #include "newick_writer.h"
 #include "stats.h"
 #include "table_reader.h"
+#include "taxa_writer.h"
 #include "tgf_reader.h"
 #include "tgf_writer.h"
+#include "tree_builder.h"
 
 #include <chrono>
 #include <cstdlib>
@@ -14,13 +17,14 @@ static void usage(std::ostream &os)
 {
     os << "usage: tree-parser [-i <fmt>] [-o <fmt>] <input-file>\n"
        << "\n"
-       << "  input formats  (-i): table (default), tgf\n"
-       << "  output formats (-o): newick (default), tgf, stats\n"
+       << "  input formats  (-i): table (default), tgf, newick\n"
+       << "  output formats (-o): newick (default), tgf, stats, taxa\n"
        << "\n"
        << "  table : two-column (node, ancestor) integer pairs;\n"
        << "          any delimiter works (tab, comma, pipe, space, NCBI dumps).\n"
        << "  tgf   : Trivial Graph Format; edge direction is parent -> child.\n"
-       << "  stats : TSV of per-node stats (index parent depth weight nleft nright score).\n"
+       << "  stats : nodes TSV (id parent depth weight nleft nright score).\n"
+       << "  taxa  : taxa TSV (id external_id label); splits OpenTree 'ottN' ids.\n"
        << "\n"
        << "  timings per stage are reported on stderr.\n";
 }
@@ -58,19 +62,22 @@ int main(int argc, char *argv[])
     }
     if (input.empty()) { usage(std::cerr); return 1; }
 
-    if (in_fmt != "table" && in_fmt != "tgf")
+    if (in_fmt != "table" && in_fmt != "tgf" && in_fmt != "newick")
     {
         std::cerr << "tree-parser: unknown input format '" << in_fmt << "'" << std::endl;
         return 1;
     }
-    if (out_fmt != "newick" && out_fmt != "tgf" && out_fmt != "stats")
+    if (out_fmt != "newick" && out_fmt != "tgf" && out_fmt != "stats" && out_fmt != "taxa")
     {
         std::cerr << "tree-parser: unknown output format '" << out_fmt << "'" << std::endl;
         return 1;
     }
 
     auto t0 = std::chrono::steady_clock::now();
-    NodePtr root = (in_fmt == "tgf") ? read_tgf(input) : read_table(input);
+    NodePtr root =
+        (in_fmt == "tgf")    ? read_tgf(input) :
+        (in_fmt == "newick") ? read_newick(input) :
+                               read_table(input);
     double t_parse = secs_since(t0);
     if (!root) return 1;
     std::cerr << "parse:          " << t_parse << " s" << std::endl;
@@ -91,6 +98,7 @@ int main(int argc, char *argv[])
 
     auto t3 = std::chrono::steady_clock::now();
     if      (out_fmt == "stats")  write_stats_tsv(std::cout, root);
+    else if (out_fmt == "taxa")   write_taxa_tsv(std::cout, root);
     else if (out_fmt == "tgf")    write_tgf(std::cout, root);
     else                          write_newick(std::cout, root);
     double t_write = secs_since(t3);

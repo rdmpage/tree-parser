@@ -72,20 +72,3 @@ NodePtr read_table(const std::string &filename)
 
     return tb.finalize();
 }
-
-void free_tree(NodePtr root)
-{
-    if (!root) return;
-    std::vector<NodePtr> stk;
-    stk.push_back(root);
-    std::vector<NodePtr> order;
-    while (!stk.empty())
-    {
-        NodePtr n = stk.back();
-        stk.pop_back();
-        order.push_back(n);
-        for (NodePtr c = n->child; c; c = c->sib) stk.push_back(c);
-    }
-    for (std::vector<NodePtr>::reverse_iterator it = order.rbegin(); it != order.rend(); ++it)
-        delete *it;
-}

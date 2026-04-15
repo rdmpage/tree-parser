@@ -81,7 +81,7 @@ void compute_scores(NodePtr root)
 void write_stats_tsv(std::ostream &os, NodePtr root)
 {
     if (!root) return;
-    os << "index\tparent\tdepth\tweight\tnleft\tnright\tscore\n";
+    os << "id\tparent\tdepth\tweight\tnleft\tnright\tscore\n";
 
     NodePtr cur = root;
     while (cur)

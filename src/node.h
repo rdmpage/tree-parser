@@ -9,6 +9,7 @@ public:
     Node()
         : child(nullptr), sib(nullptr), anc(nullptr),
           index(0), leaf(false),
+          length(0.0), has_length(false),
           depth(0), weight(0), nleft(0), nright(0), score(0.0) {}
     virtual ~Node() {}
 
@@ -19,6 +20,9 @@ public:
     int index;
     std::string label;
     bool leaf;
+
+    double length;    // branch length on edge from parent (meaningful only if has_length)
+    bool   has_length;
 
     // Computed tree statistics (populated by compute_stats()).
     int depth;    // distance from root (root = 0)

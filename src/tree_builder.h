@@ -45,4 +45,8 @@ private:
     bool ok_;
 };
 
+// Recursively frees every node reachable from `root` (iteratively, so deep
+// trees are safe). Works on any tree regardless of how it was built.
+void free_tree(NodePtr root);
+
 #endif

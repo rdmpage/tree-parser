@@ -5,6 +5,29 @@
 
 namespace {
 
+// Detect an unnamed-internal-node id of the form `mrcaott<digits>ott<digits>`
+// that occupies the entire string. These appear on internal nodes in the
+// OpenTree taxonomy.
+bool is_mrcaott(const std::string &s)
+{
+    static const std::string prefix = "mrcaott";
+    if (s.size() < prefix.size() + 1 + 3 + 1) return false;
+    if (s.compare(0, prefix.size(), prefix) != 0) return false;
+
+    std::string::size_type i = prefix.size();
+    if (!std::isdigit(static_cast<unsigned char>(s[i]))) return false;
+    while (i < s.size() && std::isdigit(static_cast<unsigned char>(s[i]))) ++i;
+
+    if (i + 3 > s.size()) return false;
+    if (s[i] != 'o' || s[i + 1] != 't' || s[i + 2] != 't') return false;
+    i += 3;
+
+    if (i >= s.size() || !std::isdigit(static_cast<unsigned char>(s[i]))) return false;
+    while (i < s.size() && std::isdigit(static_cast<unsigned char>(s[i]))) ++i;
+
+    return i == s.size();
+}
+
 // Detect the trailing `ott<digits>` OpenTree id. `_` is accepted as a
 // separator for safety even though the Newick reader converts it to space.
 //
@@ -60,7 +83,12 @@ void write_taxa_tsv(std::ostream &os, NodePtr root)
     while (cur)
     {
         std::string label, ext_id;
-        if (!split_ott(cur->label, label, ext_id))
+        if (is_mrcaott(cur->label))
+        {
+            label = cur->label;
+            ext_id = cur->label;
+        }
+        else if (!split_ott(cur->label, label, ext_id))
         {
             label = cur->label;
             ext_id.clear();

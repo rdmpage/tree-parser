@@ -1,7 +1,5 @@
 #include "stats.h"
 
-#include <algorithm>
-
 void compute_stats(NodePtr root)
 {
     if (!root) return;
@@ -62,8 +60,7 @@ void compute_scores(NodePtr root)
     NodePtr cur = root;
     while (cur)
     {
-        int d = std::max(1, cur->depth);
-        cur->score = static_cast<double>(cur->weight) / d;
+        cur->score = static_cast<double>(cur->weight) / (cur->depth + 1);
 
         if (cur->child)
         {

@@ -9,7 +9,7 @@
 // Single pass, iterative (no recursion, safe on deep trees).
 void compute_stats(NodePtr root);
 
-// Default scoring method: score = weight / max(1, depth).
+// Default scoring method: score = weight / (depth + 1).
 // Must be called after compute_stats() so weight and depth are populated.
 void compute_scores(NodePtr root);
 

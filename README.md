@@ -11,7 +11,7 @@ handles arbitrary multifurcations (polytomies) cleanly and keeps memory simple.
 | format  | read | write | notes                                                                                  |
 | ------- | :--: | :---: | -------------------------------------------------------------------------------------- |
 | table   |  ✓   |       | two columns `(node_id, ancestor_id)`; any delimiter (tab, comma, pipe, space, NCBI `\t\|\t`) |
-| newick  |  ✓   |   ✓   | standard Newick; quoted labels, branch lengths, internal labels, `[...]` comments      |
+| newick  |  ✓   |   ✓   | standard [Newick](https://en.wikipedia.org/wiki/Newick_format); quoted labels, branch lengths, internal labels, `[...]` comments      |
 | tgf     |  ✓   |   ✓   | [Trivial Graph Format](https://en.wikipedia.org/wiki/Trivial_Graph_Format); edges are `parent child` |
 | stats   |      |   ✓   | nodes TSV: `id parent depth weight nleft nright score`                                 |
 | taxa    |      |   ✓   | taxa TSV: `id external_id label`; splits OpenTree `_ottN` ids                          |
@@ -74,7 +74,7 @@ redirect to a file as needed.
 | `depth`  | distance from root (root is 0) |
 | `weight` | number of leaf descendants (leaf = 1) |
 | `nleft`, `nright` | modified preorder / nested-set values |
-| `score`  | `weight / max(1, depth)` (default scoring) |
+| `score`  | `weight / (depth + 1)` (default scoring) |
 
 `(nleft, nright)` pairs support O(1) subtree retrieval in SQL:
 
